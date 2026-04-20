@@ -1,18 +1,17 @@
-name: "Code Scanning - Action"
-
-on:
-  pull_request:
-    branches: [main]
-
 jobs:
-  CodeQL-Build:
+  analyze:
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
-
     permissions:
-      # required for all workflows
       security-events: write
       actions: read
       contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Combine all your required languages here
+        language: ['cpp', 'csharp', 'javascript', 'python']
 
     steps:
       - name: Checkout repository
@@ -21,7 +20,12 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v1
         with:
-          languages: cpp, csharp, python
-          
+          # This dynamically pulls from the matrix above
+          languages: ${{ matrix.language }}
+
+      # Required for compiled languages (cpp, csharp)
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v1
+
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v1
